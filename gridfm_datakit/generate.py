@@ -249,7 +249,10 @@ def _setup_environment(
     # paths: the schema cannot tell whether the package is installed, and the
     # check must happen before an existing output directory is removed.
     if args.settings.pf_solver == "lightsim2grid":
-        lightsim2grid.check_lightsim2grid_available()
+        if getattr(args.settings, "enforce_q_limits", False):
+            lightsim2grid.check_q_limits_available()
+        else:
+            lightsim2grid.check_lightsim2grid_available()
 
     # Setup output directory
     base_path = os.path.join(args.settings.data_dir, args.network.name, "raw")
@@ -554,6 +557,7 @@ def generate_power_flow_data(
                             jl,
                             args.settings.pf_solver,
                             meta=meta,
+                            enforce_q_limits=args.settings.enforce_q_limits,
                         )
                     else:
                         raise ValueError("Invalid mode!")
@@ -697,6 +701,7 @@ def generate_power_flow_data_distributed(
         worker_meta,
         args.settings.opf_formulation,
         args.settings.coinhsl.to_dict(),
+        args.settings.enforce_q_limits,
     )
 
     with open(file_paths["tqdm_log"], "a", encoding="utf-8") as f:
